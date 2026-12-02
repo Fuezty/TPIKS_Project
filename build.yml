@@ -1,0 +1,23 @@
+name: Build Windows exe
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          arch: 'win64_msvc2022_64'
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: |
+          mkdir dist
+          copy build\WarehouseApp.exe dist\
+          windeployqt --release --no-translations dist\WarehouseApp.exe
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarehouseApp-windows
+          path: dist
